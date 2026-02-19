@@ -1,9 +1,21 @@
 # Player Notes Module
 
-Technical assessment built with Laravel and Livewire.
+Technical assessment built with Laravel 10 and Livewire.
 
 This module allows support agents to create internal notes related to
 players while enforcing role-based access control.
+
+------------------------------------------------------------------------
+
+## Requirements
+
+Before installing, make sure your system meets the following requirements:
+
+- PHP 8.1+
+- Composer 2.x
+- Node.js 18+
+- NPM
+- MySQL 8+
 
 ------------------------------------------------------------------------
 
@@ -14,6 +26,7 @@ players while enforcing role-based access control.
 -   Spatie Laravel Permission
 -   MySQL
 -   PHPUnit
+-   Vite
 
 ------------------------------------------------------------------------
 
@@ -24,8 +37,10 @@ players while enforcing role-based access control.
     -   `author_id` (creator)
 -   Repository Pattern implementation
 -   Role-based authorization
--   Livewire reactive UI
+-   Livewire reactive UI (no page reload)
+-   Validation: required + max 1000 characters
 -   Feature test included
+-   Database indexes for performance
 
 ------------------------------------------------------------------------
 
@@ -47,7 +62,7 @@ The system includes three roles:
   support@example.com   password   Support
   player@example.com    password   Player
 
-Newly registered users do **not** receive a role automatically.\
+Newly registered users do **not** receive a role automatically.
 Roles must be assigned by an Admin.
 
 ------------------------------------------------------------------------
@@ -61,8 +76,7 @@ The project follows a layered approach:
 -   Repositories (Data abstraction layer)
 -   Models (Domain layer)
 
-Repositories are bound via dependency injection to comply with SOLID
-principles.
+Repositories are bound via dependency injection to comply with SOLID principles.
 
 ------------------------------------------------------------------------
 
@@ -72,8 +86,10 @@ Authorization is handled using:
 
 -   Spatie roles & permissions
 -   Permission-based Blade directives (`@can`)
+-   Backend authorization checks to prevent unauthorized access
 -   Admin-only role assignment
 
+Unauthorized actions return HTTP 403.
 No role logic is hardcoded in views.
 
 ------------------------------------------------------------------------
@@ -83,8 +99,8 @@ No role logic is hardcoded in views.
 ### player_notes
 
 -   id
--   user_id
--   author_id
+-   user_id (player reference)
+-   author_id (creator reference)
 -   content (max 1000 chars)
 -   timestamps
 
@@ -94,30 +110,63 @@ Indexes included for performance.
 
 ## Installation
 
-``` bash
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-npm install
-npm run build
-php artisan serve
-```
+1. Clone the repository
 
-------------------------------------------------------------------------
+```bash
+git clone https://github.com/carlos-asm/player-notes.git
+cd player-notes
 
-## Run Tests
+2. Install dependencies
 
-``` bash
+    composer install
+    npm install
+
+
+3. Setup environment
+
+    cp .env.example .env
+    php artisan key:generate
+
+
+4. Configure database
+
+    Update your .env file with your database credentials:
+
+    DB_DATABASE=your_database
+    DB_USERNAME=your_username
+    DB_PASSWORD=your_password
+
+5. Run migrations and seeders
+
+    php artisan migrate --seed
+
+
+6. Build assets
+
+    npm run build
+
+
+7. Start the server
+
+    php artisan serve
+
+
+Application will be available at:
+http://127.0.0.1:8000
+http://localhost:8000
+
+Run Tests
 php artisan test
-```
 
-------------------------------------------------------------------------
 
-## What This Demonstrates
+Feature test verifies that a note is correctly stored in the database.
 
--   Clean architecture separation
--   Repository pattern
--   Role-based access control
--   Testable structure
--   Modern Laravel practices
+Testing Role Behavior
+
+Login as Support → Can create notes.
+
+Login as Player → Cannot see "Add Note" button.
+
+Login as Admin → Full access.
+
+Unauthorized attempts return 403 Forbidden.
